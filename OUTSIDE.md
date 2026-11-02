@@ -13,7 +13,7 @@ the focus, the layout or the theme change, and when an open note's status change
 
 ```json
 {
-  "open": ["inbox.md", "backlogs/heyho.md", "/Users/me/Desktop/todo.txt"],
+  "open": ["inbox.md", "backlogs/heyho.md", "/Volumes/Work/todo.txt"],
   "active": "inbox.md",
   "theme": "parker-night",
   "theme_bg": "#000000",
