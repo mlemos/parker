@@ -23,11 +23,37 @@ export function sessionOf(
   active: string | null
 ): Omit<Session, "theme_bg"> {
   const real = s.buffers.map((b) => b.name).filter((n) => !isDraft(n));
+  const status = statusOf(s.buffers);
   return {
     open: real,
     active: active && !isDraft(noteOf(active)) ? active : null,
     theme: s.themeId,
     layout: pruneLayout(s.layout, new Set(real)),
     focused: s.focusedId,
+    ...(Object.keys(status).length ? { status } : {}),
   };
+}
+
+/** What needs a look in a note, for whoever reads the session from outside
+ *  (the MX Keypad shows a key per tab): the most pressing of conflict, gone,
+ *  error, edited (rewritten from disk, until the first keystroke) and unsaved.
+ *  A note with none of these is left out. Parker itself never reads it back. */
+export type TabStatus = "conflict" | "gone" | "error" | "edited" | "unsaved";
+
+export function tabStatus(b: Buffer): TabStatus | null {
+  if (b.conflict) return "conflict";
+  if (b.gone) return "gone";
+  if (b.error) return "error";
+  if (b.changed?.length) return "edited";
+  if (b.dirty) return "unsaved";
+  return null;
+}
+
+export function statusOf(buffers: Buffer[]): Record<string, TabStatus> {
+  const out: Record<string, TabStatus> = {};
+  for (const b of buffers) {
+    const st = isDraft(b.name) ? null : tabStatus(b);
+    if (st) out[b.name] = st;
+  }
+  return out;
 }

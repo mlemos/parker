@@ -62,6 +62,11 @@ struct Session {
     /// closing rewrites it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     windows: Vec<windows::NoteWindowSession>,
+    /// Open notes that need a look (conflict, gone, error, edited, unsaved),
+    /// by name — written by the frontend for readers outside Parker, such as
+    /// the MX Keypad's tab keys. Parker never reads it back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    status: Option<serde_json::Value>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]

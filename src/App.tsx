@@ -18,7 +18,7 @@ import { changedLines } from "./lib/linediff";
 import { changeRecord, whitespaceOnly } from "./lib/external-change";
 import { prettyPath } from "./lib/path";
 import { displayName, droppedExternals, isExternal, renamedIn } from "./lib/external";
-import { isFirstLaunch, sessionOf } from "./lib/session";
+import { isFirstLaunch, sessionOf, statusOf } from "./lib/session";
 import { guardedSave } from "./lib/guarded-save";
 import { draftBuffer, isDraft, newDraftId } from "./lib/draft";
 import { currentName, recordRename } from "./lib/renames";
@@ -569,9 +569,11 @@ export default function App({
   // the app comes up on an empty workspace, and saving that would wipe the
   // session it never managed to read.
   const openKey = buffers.map((b) => b.name).join(" ");
+  // A note turning unsaved, edited or conflicted is saved too: the keypad reads it.
+  const statusKey = JSON.stringify(statusOf(buffers));
   useEffect(() => {
     if (sessionRestored.current) scheduleSessionSave();
-  }, [openKey, focusedId, layout, themeId, scheduleSessionSave]);
+  }, [openKey, statusKey, focusedId, layout, themeId, scheduleSessionSave]);
 
   useEffect(() => {
     const names = buffers.map((b) => b.name).filter((n) => !isExternal(n) && !isDraft(n));
