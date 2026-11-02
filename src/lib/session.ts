@@ -4,6 +4,8 @@ import type { Session } from "./api";
 import { isDraft } from "./draft";
 import { noteOf, pruneLayout } from "./layout";
 import type { Buffer, LayoutNode } from "./layout";
+import { tabStatus } from "./workspace";
+import type { TabStatus } from "./workspace";
 
 /** Is this the first time Parker runs — no session ever written? A first
  *  launch gets a note to type into. A session that merely has nothing open
@@ -34,26 +36,16 @@ export function sessionOf(
   };
 }
 
-/** What needs a look in a note, for whoever reads the session from outside
- *  (the MX Keypad shows a key per tab): the most pressing of conflict, gone,
- *  error, edited (rewritten from disk, until the first keystroke) and unsaved.
- *  A note with none of these is left out. Parker itself never reads it back. */
-export type TabStatus = "conflict" | "gone" | "error" | "edited" | "unsaved";
-
-export function tabStatus(b: Buffer): TabStatus | null {
-  if (b.conflict) return "conflict";
-  if (b.gone) return "gone";
-  if (b.error) return "error";
-  if (b.changed?.length) return "edited";
-  if (b.dirty) return "unsaved";
-  return null;
-}
-
-export function statusOf(buffers: Buffer[]): Record<string, TabStatus> {
-  const out: Record<string, TabStatus> = {};
+/** The tab status (workspace.tabStatus) of every open note that isn't simply
+ *  saved, for whoever reads the session from outside: the MX Keypad shows a key
+ *  per tab, with the dot's state. Drafts are left out, having no file; Parker
+ *  itself never reads this back. */
+export function statusOf(buffers: Buffer[]): Record<string, Exclude<TabStatus, "saved" | "draft">> {
+  const out: Record<string, Exclude<TabStatus, "saved" | "draft">> = {};
   for (const b of buffers) {
-    const st = isDraft(b.name) ? null : tabStatus(b);
-    if (st) out[b.name] = st;
+    if (isDraft(b.name)) continue;
+    const st = tabStatus(b);
+    if (st !== "saved" && st !== "draft") out[b.name] = st;
   }
   return out;
 }

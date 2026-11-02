@@ -39,9 +39,9 @@ export interface Session {
   focused?: string | null; // focused group id within the layout
   /** Note windows — Rust's part of the session; the frontend never sends it. */
   windows?: unknown[];
-  /** Notes that need a look, by name — see lib/session.ts tabStatus. Written
-   *  for readers outside Parker; never read back. */
-  status?: Record<string, "conflict" | "gone" | "error" | "edited" | "unsaved">;
+  /** The tab status of every open note that isn't simply saved, by name — see
+   *  lib/session.ts statusOf. Written for readers outside Parker; never read back. */
+  status?: Record<string, "error" | "conflict" | "unseen" | "dirty">;
 }
 
 export interface SettingsInfo {
